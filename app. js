@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
   const chatSearch = document.getElementById("chatSearch");
