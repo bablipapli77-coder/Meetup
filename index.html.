@@ -1,287 +1,411 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-
-  const chatSearch = document.getElementById("chatSearch");
-  const chatList = document.getElementById("chatList");
-  const emptyState = document.getElementById("emptyState");
-  const chatItems = [...document.querySelectorAll(".chat-item")];
-  const chatTabs = [...document.querySelectorAll(".chat-tab")];
-  const navItems = [...document.querySelectorAll("[data-section]")];
-
-  const dashboard = document.getElementById("messagesSection");
-  const otherSection = document.getElementById("otherSection");
-  const otherTitle = document.getElementById("otherTitle");
-  const otherDescription = document.getElementById("otherDescription");
-
-  const toast = document.getElementById("toast");
-
-  let currentFilter = "all";
-  let toastTimer;
-
-  // NOTIFICATION MESSAGE
-
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 2500);
-  }
-
-  // CHAT SEARCH
-
-  function filterChats() {
-    const searchValue = chatSearch.value.toLowerCase().trim();
-    let visibleCount = 0;
-
-    chatItems.forEach(chat => {
-      const name = chat.dataset.name;
-      const isUnread = chat.dataset.unread === "true";
-      const isGroup = chat.dataset.type === "group";
-
-      const matchesSearch = name.includes(searchValue);
-
-      const matchesFilter =
-        currentFilter === "all" ||
-        (currentFilter === "unread" && isUnread) ||
-        (currentFilter === "groups" && isGroup);
-
-      const visible = matchesSearch && matchesFilter;
-
-      chat.style.display = visible ? "flex" : "none";
-
-      if (visible) visibleCount++;
-    });
-
-    emptyState.style.display =
-      visibleCount === 0 ? "block" : "none";
-  }
-
-  chatSearch.addEventListener("input", filterChats);
-
-  // CHAT FILTER TABS
-
-  chatTabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-
-      chatTabs.forEach(item => item.classList.remove("active"));
-
-      tab.classList.add("active");
-
-      currentFilter = tab.dataset.filter;
-
-      filterChats();
-
-    });
-  });
-
-  // NAVIGATION
-
-  const sectionInformation = {
-    messages: {
-      title: "Your messages",
-      description: "Stay close to the people who matter."
-    },
-
-    discover: {
-      title: "Discover your people.",
-      description: "Explore new connections, personalities and people who share your interests."
-    },
-
-    reels: {
-      title: "Moments worth sharing.",
-      description: "A space for short videos, creativity and everyday moments."
-    },
-
-    communities: {
-      title: "Find your community.",
-      description: "Connect with people who share your passions and interests."
-    },
-
-    saved: {
-      title: "Your saved space.",
-      description: "Keep your favourite things and moments close."
-    },
-
-    settings: {
-      title: "Make it yours.",
-      description: "Your preferences, your profile and your Meetup experience."
-    }
-  };
-
-  function openSection(section) {
-
-    const info = sectionInformation[section];
-
-    if (!info) return;
-
-    document.querySelectorAll(".nav-item, .mobile-nav button")
-      .forEach(item => {
-        item.classList.toggle(
-          "active",
-          item.dataset.section === section
-        );
-      });
-
-    if (section === "messages") {
-      dashboard.style.display = "grid";
-      otherSection.style.display = "none";
-    } else {
-      dashboard.style.display = "none";
-      otherSection.style.display = "flex";
-
-      otherTitle.textContent = info.title;
-      otherDescription.textContent = info.description;
-    }
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  }
-
-  navItems.forEach(item => {
-    item.addEventListener("click", () => {
-      openSection(item.dataset.section);
-    });
-  });
-
-  // BACK TO MESSAGES
-
-  document.getElementById("backToMessages")
-    .addEventListener("click", () => {
-      openSection("messages");
-    });
-
-  // NEW MESSAGE
-
-  document.getElementById("newMessage")
-    .addEventListener("click", () => {
-      showToast("New messaging will be connected soon.");
-    });
-
-  // PROFILE AND NOTIFICATIONS
-
-  document.getElementById("notifications")
-    .addEventListener("click", () => {
-      showToast("You're all caught up!");
-    });
-
-  document.querySelector(".more-btn")
-    .addEventListener("click", () => {
-      showToast("Profile settings coming soon.");
-    });
-
-  // DISCOVER
-
-  document.getElementById("discoverButton")
-    .addEventListener("click", () => {
-      openSection("discover");
-    });
-
-  document.getElementById("explorePremium")
-    .addEventListener("click", () => {
-      showToast("More Meetup experiences coming soon.");
-    });
-
-  // STORY INTERACTIONS
-
-  document.getElementById("addStory")
-    .addEventListener("click", () => {
-      showToast("Story creation is coming soon.");
-    });
-
-  document.getElementById("allStories")
-    .addEventListener("click", () => {
-      openSection("reels");
-    });
-
-  document.querySelectorAll(".story:not(.add-story)")
-    .forEach(story => {
-      story.addEventListener("click", () => {
-        const name = story.querySelector("span").textContent;
-        showToast(name + "'s story selected.");
-      });
-    });
-
-  // ONLINE PEOPLE
-
-  document.querySelectorAll(".online-person")
-    .forEach(person => {
-      person.addEventListener("click", () => {
-        const name = person.querySelector("strong").textContent;
-        showToast("Opening " + name + "'s profile.");
-      });
-    });
-
-  // CHAT SELECTION
-
-  chatItems.forEach(chat => {
-    chat.addEventListener("click", () => {
-
-      const name = chat.dataset.name;
-
-      showToast(
-        "Conversation with " +
-        name.replace(/\b\w/g, letter => letter.toUpperCase()) +
-        " selected."
-      );
-
-      // Mark conversation as read in this demo.
-      chat.dataset.unread = "false";
-
-      const badge = chat.querySelector(".unread-badge");
-
-      if (badge) {
-        badge.remove();
-      }
-
-    });
-  });
-
-  // FILTER BUTTON
-
-  document.getElementById("filterChats")
-    .addEventListener("click", () => {
-
-      const unreadTab = document.querySelector(
-        '.chat-tab[data-filter="unread"]'
-      );
-
-      unreadTab.click();
-
-    });
-
-  // KEYBOARD SHORTCUT: CTRL/CMD + K
-
-  document.addEventListener("keydown", event => {
-
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === "k"
-    ) {
-
-      event.preventDefault();
-
-      chatSearch.focus();
-
-    }
-
-    if (event.key === "Escape") {
-      chatSearch.blur();
-      chatSearch.value = "";
-      filterChats();
-    }
-
-  });
-
-  // INITIALIZE
-
-  filterChats();
-
-  console.log("Meetup dashboard initialized successfully.");
-
-});
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123C2D">
+  <title>Meetup — Your People, Your World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="#" class="brand">
+        <span class="brand-icon">m.</span>
+        <span>meetup<span class="brand-dot">.</span></span>
+      </a>
+
+      <div class="sidebar-label">MENU</div>
+
+      <nav class="main-nav">
+        <button class="nav-item active" data-section="messages">
+          <span class="nav-icon">◫</span>
+          <span>Messages</span>
+          <span class="nav-count">4</span>
+        </button>
+
+        <button class="nav-item" data-section="discover">
+          <span class="nav-icon">◎</span>
+          <span>Discover</span>
+        </button>
+
+        <button class="nav-item" data-section="reels">
+          <span class="nav-icon">▷</span>
+          <span>Moments</span>
+        </button>
+
+        <button class="nav-item" data-section="communities">
+          <span class="nav-icon">♧</span>
+          <span>Communities</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-label second-label">YOUR SPACE</div>
+
+      <nav class="main-nav">
+        <button class="nav-item" data-section="saved">
+          <span class="nav-icon">♡</span>
+          <span>Saved</span>
+        </button>
+
+        <button class="nav-item" data-section="settings">
+          <span class="nav-icon">⚙</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="upgrade-card">
+          <div class="upgrade-symbol">✦</div>
+          <h3>Your world, upgraded.</h3>
+          <p>Discover more. Connect deeper.</p>
+          <button id="explorePremium">Explore more ↗</button>
+        </div>
+
+        <div class="sidebar-profile">
+          <img src="https://i.pravatar.cc/100?img=12" alt="Your profile">
+          <div class="profile-info">
+            <strong>Alex Morgan</strong>
+            <span>@alexmorgan</span>
+          </div>
+          <button class="more-btn" aria-label="Profile options">•••</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR SOCIAL SPACE</div>
+          <h1>Good evening, Alex <span>✦</span></h1>
+          <p class="top-subtitle">A little connection goes a long way.</p>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-button" aria-label="Notifications" id="notifications">♧<i></i></button>
+          <button class="new-message-btn" id="newMessage">＋ New message</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="dashboard" id="messagesSection">
+
+        <div class="chat-column">
+
+          <!-- SEARCH -->
+          <div class="search-box">
+            <span>⌕</span>
+            <input type="text" id="chatSearch" placeholder="Search conversations, people...">
+            <span class="search-shortcut">⌘ K</span>
+          </div>
+
+          <!-- STORIES -->
+          <div class="stories-section">
+            <div class="section-heading">
+              <div>
+                <h2>Your circle</h2>
+                <p>See what your people are up to.</p>
+              </div>
+              <button class="text-link" id="allStories">View all ↗</button>
+            </div>
+
+            <div class="stories-list">
+              <button class="story add-story" id="addStory">
+                <div class="story-avatar add-avatar">＋</div>
+                <span>Your story</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar online-ring">
+                  <img src="https://i.pravatar.cc/100?img=47" alt="Sophia">
+                </div>
+                <span>Sophia</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar online-ring">
+                  <img src="https://i.pravatar.cc/100?img=13" alt="Ryan">
+                </div>
+                <span>Ryan</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar online-ring">
+                  <img src="https://i.pravatar.cc/100?img=44" alt="Emma">
+                </div>
+                <span>Emma</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar">
+                  <img src="https://i.pravatar.cc/100?img=11" alt="Noah">
+                </div>
+                <span>Noah</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar">
+                  <img src="https://i.pravatar.cc/100?img=32" alt="Mia">
+                </div>
+                <span>Mia</span>
+              </button>
+
+              <button class="story">
+                <div class="story-avatar">
+                  <img src="https://i.pravatar.cc/100?img=59" alt="Leo">
+                </div>
+                <span>Leo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CHATS -->
+          <div class="conversations-section">
+            <div class="section-heading conversations-heading">
+              <div>
+                <h2>Messages <span class="heading-count">04</span></h2>
+                <p>Your conversations, all in one place.</p>
+              </div>
+
+              <button class="filter-button" id="filterChats">☷ Filter</button>
+            </div>
+
+            <div class="chat-tabs">
+              <button class="chat-tab active" data-filter="all">All chats</button>
+              <button class="chat-tab" data-filter="unread">Unread</button>
+              <button class="chat-tab" data-filter="groups">Groups</button>
+            </div>
+
+            <div class="chat-list" id="chatList">
+
+              <button class="chat-item" data-name="sophia parker" data-type="personal" data-unread="true">
+                <div class="chat-avatar">
+                  <img src="https://i.pravatar.cc/100?img=47" alt="Sophia">
+                  <span class="online-dot"></span>
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>Sophia Parker</strong>
+                    <time>7:42 PM</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>Wait, you have to see this! 😂</span>
+                    <span class="unread-badge">2</span>
+                  </div>
+                </div>
+              </button>
+
+              <button class="chat-item" data-name="the weekend crew" data-type="group" data-unread="true">
+                <div class="chat-avatar group-avatar">
+                  <img src="https://i.pravatar.cc/100?img=13" alt="Group">
+                  <span class="online-dot"></span>
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>The Weekend Crew</strong>
+                    <time>7:18 PM</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>Ryan: Saturday plans? 👀</span>
+                    <span class="unread-badge">5</span>
+                  </div>
+                </div>
+              </button>
+
+              <button class="chat-item" data-name="ryan cooper" data-type="personal" data-unread="false">
+                <div class="chat-avatar">
+                  <img src="https://i.pravatar.cc/100?img=13" alt="Ryan">
+                  <span class="online-dot"></span>
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>Ryan Cooper</strong>
+                    <time>6:55 PM</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>That was actually hilarious 😂</span>
+                    <span class="message-check">✓✓</span>
+                  </div>
+                </div>
+              </button>
+
+              <button class="chat-item" data-name="emma wilson" data-type="personal" data-unread="true">
+                <div class="chat-avatar">
+                  <img src="https://i.pravatar.cc/100?img=44" alt="Emma">
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>Emma Wilson</strong>
+                    <time>5:32 PM</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>Sent you a photo 📸</span>
+                    <span class="unread-badge">1</span>
+                  </div>
+                </div>
+              </button>
+
+              <button class="chat-item" data-name="noah thomas" data-type="personal" data-unread="false">
+                <div class="chat-avatar">
+                  <img src="https://i.pravatar.cc/100?img=11" alt="Noah">
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>Noah Thomas</strong>
+                    <time>Yesterday</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>See you tomorrow!</span>
+                    <span class="message-check">✓✓</span>
+                  </div>
+                </div>
+              </button>
+
+              <button class="chat-item" data-name="mia and you" data-type="group" data-unread="false">
+                <div class="chat-avatar">
+                  <img src="https://i.pravatar.cc/100?img=32" alt="Mia">
+                </div>
+                <div class="chat-details">
+                  <div class="chat-topline">
+                    <strong>Mia & You</strong>
+                    <time>Yesterday</time>
+                  </div>
+                  <div class="chat-bottomline">
+                    <span>Okay, deal! 🤝</span>
+                    <span class="message-check">✓✓</span>
+                  </div>
+                </div>
+              </button>
+
+            </div>
+
+            <div class="empty-state" id="emptyState">
+              <span>⌕</span>
+              <h3>No conversations found</h3>
+              <p>Try searching for another name.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE PANEL -->
+        <aside class="right-column">
+
+          <div class="welcome-card">
+            <div class="welcome-decoration decoration-one"></div>
+            <div class="welcome-decoration decoration-two"></div>
+            <div class="welcome-content">
+              <span class="welcome-tag">THE GOOD STUFF</span>
+              <h2>Life is better<br>when it's <em>shared.</em></h2>
+              <p>Make room for new connections and unforgettable moments.</p>
+              <button id="discoverButton">Discover your people ↗</button>
+            </div>
+          </div>
+
+          <div class="online-section">
+            <div class="section-heading">
+              <div>
+                <h2>Around right now</h2>
+                <p>Your people are online.</p>
+              </div>
+              <span class="live-indicator"><i></i> LIVE</span>
+            </div>
+
+            <div class="online-people">
+              <button class="online-person">
+                <div class="online-avatar">
+                  <img src="https://i.pravatar.cc/100?img=47" alt="Sophia">
+                  <span></span>
+                </div>
+                <strong>Sophia</strong>
+              </button>
+
+              <button class="online-person">
+                <div class="online-avatar">
+                  <img src="https://i.pravatar.cc/100?img=13" alt="Ryan">
+                  <span></span>
+                </div>
+                <strong>Ryan</strong>
+              </button>
+
+              <button class="online-person">
+                <div class="online-avatar">
+                  <img src="https://i.pravatar.cc/100?img=44" alt="Emma">
+                  <span></span>
+                </div>
+                <strong>Emma</strong>
+              </button>
+
+              <button class="online-person">
+                <div class="online-avatar">
+                  <img src="https://i.pravatar.cc/100?img=32" alt="Mia">
+                  <span></span>
+                </div>
+                <strong>Mia</strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="moment-card">
+            <div class="moment-heading">
+              <div>
+                <span class="moment-label">A LITTLE INSPIRATION</span>
+                <h3>Make today count.</h3>
+              </div>
+              <span>✦</span>
+            </div>
+            <div class="moment-image">
+              <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900" alt="Friends enjoying time together">
+              <div class="image-overlay">
+                <span>GOOD TIMES, GOOD PEOPLE.</span>
+              </div>
+            </div>
+            <p>Collect moments, not just messages.</p>
+          </div>
+
+        </aside>
+      </section>
+
+      <!-- OTHER SECTIONS -->
+      <section class="other-section" id="otherSection">
+        <div class="other-section-content">
+          <span class="other-icon">✦</span>
+          <div class="eyebrow">YOUR MEETUP EXPERIENCE</div>
+          <h2 id="otherTitle">Discover something new.</h2>
+          <p id="otherDescription">Your next favourite connection might be one tap away.</p>
+          <button id="backToMessages">← Back to messages</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>© 2026 Meetup. Made for meaningful connections.</span>
+        <span>Stay close. Stay connected. <b>✦</b></span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav">
+    <button class="active" data-section="messages"><span>◫</span>Chats</button>
+    <button data-section="discover"><span>◎</span>Discover</button>
+    <button data-section="reels"><span>▷</span>Moments</button>
+    <button data-section="communities"><span>♧</span>Groups</button>
+  </nav>
+
+  <!-- NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
